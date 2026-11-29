@@ -1,0 +1,50 @@
+
+rules_version = '2';
+
+service firebase.storage {
+
+  match /b/{bucket}/o {
+
+    function uidAdmin() {
+      return "i9pwZfxdzKbL1573m9N4O6CJv1A3";
+    }
+
+    function usuarioAutenticado() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != "anonymous";
+    }
+
+    function administrador() {
+      return usuarioAutenticado()
+        && request.auth.uid == uidAdmin();
+    }
+
+    match /portadas/{usuarioId}/{libroId} {
+
+      
+    // Permitir visualizar las portadas del catalogo
+
+allow get: if usuarioId == uidAdmin();
+
+// Impedir el listado de archivos
+
+allow list: if false;
+      // Solo el administrador puede subir portadas
+      allow create: if administrador()
+        && usuarioId == uidAdmin()
+        && request.resource.size > 0
+        && request.resource.size <= 512000
+        && request.resource.contentType.matches(
+          'image/(jpeg|png|webp)'
+        );
+
+      // Solo el administrador puede eliminar portadas
+      allow delete: if administrador()
+        && usuarioId == uidAdmin();
+
+      // Bloquear modificaciones y listados
+allow update: if false;
+
+    }
+  }
+}

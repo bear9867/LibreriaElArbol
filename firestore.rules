@@ -1,0 +1,163 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+
+  match /databases/{database}/documents {
+
+    function uidAdmin() {
+      return "i9pwZfxdzKbL1573m9N4O6CJv1A3";
+    }
+
+    function usuarioAutenticado() {
+
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider
+          != "anonymous";
+    }
+
+    function administrador() {
+
+      return usuarioAutenticado()
+        && request.auth.uid == uidAdmin();
+    }
+
+
+    // VALIDAR CAMPOS DEL LIBRO
+
+    function libroValido(libroId) {
+
+      let datos = request.resource.data;
+
+      return datos.keys().hasAll([
+        "titulo",
+        "autor",
+        "categoria",
+        "precio",
+        "usuarioId",
+        "creadoEn"
+      ])
+
+      && datos.keys().hasOnly([
+        "titulo",
+        "autor",
+        "categoria",
+        "precio",
+        "usuarioId",
+        "creadoEn",
+        "portadaUrl",
+        "portadaId"
+      ])
+
+      && datos.usuarioId == uidAdmin()
+
+      && datos.titulo is string
+      && datos.titulo.size() >= 2
+      && datos.titulo.size() <= 150
+
+      && datos.autor is string
+      && datos.autor.size() >= 2
+      && datos.autor.size() <= 100
+
+      && datos.categoria in [
+        "Fantasía",
+        "Fantasía romántica",
+        "Romance",
+        "Terror y suspenso",
+        "Ciencia ficción",
+        "Literatura",
+        "Otros"
+      ]
+
+      && datos.precio is int
+      && datos.precio > 0
+      && datos.precio <= 9999999
+
+      && datos.creadoEn is timestamp
+
+      // Validar URL de portada
+      && (
+        !("portadaUrl" in datos)
+        || (
+          datos.portadaUrl is string
+          && datos.portadaUrl.size() <= 2048
+          && (
+            datos.portadaUrl == ""
+            || datos.portadaUrl.matches(
+              'https://firebasestorage[.]googleapis[.]com/.*'
+            )
+          )
+        )
+      )
+
+      // Validar identificador de la nueva portada
+      && (
+        !("portadaId" in datos)
+        || (
+          datos.portadaId is string
+          && datos.portadaId.matches(
+            libroId + '_[A-Za-z0-9]{20}'
+          )
+          && "portadaUrl" in datos
+          && datos.portadaUrl != ""
+        )
+      );
+    }
+
+
+    match /libros/{libroId} {
+
+      // READ
+
+// CONSULTAR UN LIBRO
+
+allow get: if
+  resource.data.usuarioId == uidAdmin();
+
+// CONSULTAR EL CATALOGO
+
+allow list: if
+  resource.data.usuarioId == uidAdmin()
+  && request.query.limit <= 50;
+
+
+      // CREATE
+
+      allow create: if administrador()
+        && libroValido(libroId)
+        && request.resource.data.creadoEn == request.time
+        && !("portadaId" in request.resource.data);
+
+
+      // UPDATE
+
+      allow update: if administrador()
+
+        && resource.data.usuarioId == uidAdmin()
+
+        && libroValido(libroId)
+
+        && request.resource.data
+          .diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            "titulo",
+            "autor",
+            "categoria",
+            "precio",
+            "portadaUrl",
+            "portadaId"
+          ]);
+
+
+      // DELETE
+
+      allow delete: if administrador()
+        && resource.data.usuarioId == uidAdmin();
+
+    }
+
+  }
+
+}
+
