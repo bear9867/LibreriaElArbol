@@ -1,16 +1,42 @@
-# React + Vite
+# Librería El Árbol
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Proyecto desarrollado como entrega de examen final de la asignatura Programación de Componentes.
 
-Currently, two official plugins are available:
+Descripción
+Aplicación web y móvil de una librería digital que permite consultar libros, buscar por título y autor,
+filtrar por categorías, gestionar un carrito de compras y administrar el catálogo mediante Firebase.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Enlaces del proyecto
 
-## React Compiler
+- GitHub:https://github.com/bear9867/LibreriaElArbol
+- Netlify:https://libreriaelarbol.netlify.app/
+- APK Android:\*\* incluido en los archivos de entrega.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+# Perfiles de usuario
 
-## Expanding the ESLint configuration
+- Visitante: consulta y búsqueda de libros.
+- Usuario registrado: gestión del carrito de compras.
+- Administrador:solo hay uno y este realiza registros, ediciones y eliminaciones de libros y portadas
+  (mail: t71068513@gmail.com - contrasenia :yAcqN64wCFQYraN).
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Las operaciones administrativas están restringidas mediante reglas de seguridad de Firebase.
+
+# Estructura del proyecto
+
+- Componentes: catálogo, formulario, libros, carrito e iconos.
+- Paginas: interfaz de autenticación.
+- Servicios: conexión con Firebase y operaciones de almacenamiento.
+- App.jsx: navegación y administración de sesión.
+- index.css: estilos generales y diseño responsivo.
+
+# Ejecución local
+
+    git clone https://github.com/bear9867/LibreriaElArbol.git
+    cd LibreriaElArbol
+    npm install
+    npm run dev
+
+Para ejecutar localmente, se requiere configurar las variables de Firebase en el archivo .env.local.
+
+Para generar la versión de producción:
+npm run build
